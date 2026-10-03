@@ -5,7 +5,7 @@ services:
     build: .
     restart: unless-stopped
     ports:
-      - "127.0.0.1:8100:8100"
+      - "127.0.0.1:${PORTAL_PORT:-8100}:8100"
     volumes:
       - ./data:/data
       # Instaladores: en server1, /mnt/vuelos/portal/versiones (P:\portal\versiones por Samba).
@@ -33,6 +33,7 @@ services:
     restart: unless-stopped
     command: tunnel --no-autoupdate run
     environment:
-      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?Falta CLOUDFLARE_TUNNEL_TOKEN en .env}
+      # Solo se usa con --profile cloudflare (server1).
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:-}
     depends_on:
       - portal
