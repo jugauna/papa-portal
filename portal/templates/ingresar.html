@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block titulo %}Ingresar · Papa Field{% endblock %}
+{% block cuerpo %}
+<div class="centro">
+  <div class="marca" style="margin-bottom: 18px"><span class="logo">P</span> Papa Field</div>
+  <form method="post" action="/ingresar" class="tarjeta">
+    <label>Usuario <input name="username" autocomplete="username" required autofocus></label>
+    <label>Contraseña <input name="password" type="password" autocomplete="current-password" required></label>
+    <button>Ingresar</button>
+  </form>
+  <p class="tenue">Las cuentas las da de alta el administrador.</p>
+</div>
+{% endblock %}

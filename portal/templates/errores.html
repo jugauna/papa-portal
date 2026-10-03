@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% set seccion = "errores" %}
+{% block titulo %}Errores · Papa Field{% endblock %}
+{% block cuerpo %}
+<h1>Errores</h1>
+<p class="sub">Fallas inesperadas que mandan las instalaciones (sin datos de proyectos). Las iguales se agrupan.
+  Si un error marcado como corregido vuelve a pasar en esa versión o una posterior, se reabre solo.</p>
+<form method="get" class="linea" style="margin-bottom: 14px">
+  <label>Mostrar
+    <select name="estado" onchange="this.form.submit()">
+      <option value="abierto" {{ 'selected' if estado == 'abierto' }}>Abiertos</option>
+      <option value="corregido" {{ 'selected' if estado == 'corregido' }}>Corregidos</option>
+      <option value="todos" {{ 'selected' if estado == 'todos' }}>Todos</option>
+    </select>
+  </label>
+</form>
+<div class="tabla">
+<table>
+  <tr><th>Error</th><th>Veces</th><th>Última versión</th><th>Última vez</th><th>Estado</th></tr>
+  {% for grupo in grupos %}
+  <tr>
+    <td><a href="/admin/errores/{{ grupo.huella }}">{{ grupo.titulo }}</a><div class="tenue">desde {{ grupo.primera_vez | fecha }}</div></td>
+    <td class="num">{{ grupo.cantidad }}</td>
+    <td>{{ grupo.ultima_version or "—" }}</td>
+    <td>{{ grupo.ultima_vez | hace }}</td>
+    <td><span class="marca-estado {{ 'rojo' if grupo.estado == 'abierto' else 'verde' }}">{{ "Abierto" if grupo.estado == "abierto" else "Corregido " ~ grupo.corregido_en }}</span></td>
+  </tr>
+  {% else %}
+  <tr><td colspan="5" class="tenue">No hay errores {{ "abiertos" if estado == "abierto" else "corregidos" if estado == "corregido" else "" }}.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

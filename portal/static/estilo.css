@@ -1,0 +1,93 @@
+:root {
+  --fondo: #0b0b0d;
+  --panel: #151518;
+  --tarjeta: #1d1d21;
+  --borde: #2a2a30;
+  --texto: #f4f4f5;
+  --suave: #a1a1aa;
+  --tenue: #71717a;
+  --verde: #10b981;
+  --rojo: #f87171;
+  --amarillo: #fbbf24;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--texto);
+  font: 14px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif;
+}
+a { color: inherit; }
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 24px;
+  padding: 12px max(16px, calc((100% - 1100px) / 2));
+  border-bottom: 1px solid var(--borde);
+  background: #0f0f12;
+}
+.marca { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; text-decoration: none; }
+.logo { width: 26px; height: 26px; border-radius: 6px; background: #2e7d32; display: grid; place-items: center; font-weight: 700; }
+nav { display: flex; flex-wrap: wrap; gap: 4px 18px; flex: 1; }
+nav a { color: var(--suave); text-decoration: none; }
+nav a.activo, nav a:hover { color: var(--texto); }
+.quien { color: var(--tenue); display: flex; align-items: center; gap: 10px; }
+main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .05em; color: var(--tenue); margin: 28px 0 10px; font-weight: 600; }
+.sub { color: var(--suave); margin: 0 0 20px; }
+.tarjeta { background: var(--panel); border: 1px solid var(--borde); border-radius: 12px; padding: 16px; }
+.grilla { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.cifras { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin-bottom: 8px; }
+.cifra { background: var(--panel); border: 1px solid var(--borde); border-radius: 10px; padding: 12px 14px; }
+.cifra b { display: block; font-size: 24px; }
+.cifra span { color: var(--tenue); font-size: 12px; }
+.tabla { overflow-x: auto; border: 1px solid var(--borde); border-radius: 10px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--borde); vertical-align: top; }
+th { color: var(--tenue); font-weight: 500; font-size: 12px; background: var(--panel); white-space: nowrap; }
+tr:last-child td { border-bottom: 0; }
+td.num { text-align: right; font-variant-numeric: tabular-nums; }
+.tenue { color: var(--tenue); font-size: 12px; }
+.marca-estado { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 12px; white-space: nowrap; }
+.verde { background: #064e3b; color: #6ee7b7; }
+.rojo { background: #4c1d1d; color: #fca5a5; }
+.amarillo { background: #451a03; color: #fcd34d; }
+.gris { background: #27272a; color: var(--suave); }
+form.linea { display: flex; flex-wrap: wrap; gap: 8px; align-items: end; }
+label { display: grid; gap: 4px; color: var(--suave); font-size: 12px; }
+input, select, textarea {
+  background: #111114;
+  color: var(--texto);
+  border: 1px solid var(--borde);
+  border-radius: 6px;
+  padding: 7px 10px;
+  font: inherit;
+  min-width: 0;
+}
+textarea { width: 100%; min-height: 70px; }
+button, .boton {
+  background: var(--texto);
+  color: #111;
+  border: 0;
+  border-radius: 6px;
+  padding: 8px 14px;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+button.suave { background: var(--tarjeta); color: var(--texto); border: 1px solid var(--borde); font-weight: 400; }
+button.peligro { background: transparent; color: var(--rojo); border: 1px solid #5b2626; font-weight: 400; }
+button.enlace { background: none; color: var(--suave); padding: 0; font-weight: 400; }
+.aviso { border-radius: 8px; padding: 10px 12px; margin-bottom: 16px; }
+.aviso.ok { background: #052e22; border: 1px solid #065f46; color: #a7f3d0; }
+.aviso.error { background: #3b1111; border: 1px solid #7f1d1d; color: #fecaca; }
+pre { background: #0f0f12; border: 1px solid var(--borde); border-radius: 8px; padding: 12px; overflow-x: auto; font-size: 12px; white-space: pre; }
+.centro { max-width: 380px; margin: 10vh auto 0; }
+.centro form { display: grid; gap: 12px; }
+.descarga .version { font-size: 28px; font-weight: 700; }
+.notas { white-space: pre-wrap; color: var(--suave); }

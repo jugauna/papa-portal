@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% set seccion = "usuarios" %}
+{% block titulo %}Usuarios · Papa Field{% endblock %}
+{% block cuerpo %}
+<h1>Usuarios</h1>
+<p class="sub">Quién puede bajar Papa Field y recibir actualizaciones. Un usuario desactivado no puede ingresar
+  y sus instalaciones dejan de actualizarse.</p>
+<div class="tarjeta">
+  <form method="post" action="/admin/usuarios" class="linea">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Usuario <input name="username" placeholder="nombre.apellido" required></label>
+    <label>Nombre <input name="nombre" placeholder="Nombre y apellido"></label>
+    <label>Contraseña <input name="password" type="password" minlength="8" autocomplete="new-password" required></label>
+    <label>Rol
+      <select name="rol"><option value="usuario">Usuario</option><option value="admin">Administrador</option></select>
+    </label>
+    <button>Dar de alta</button>
+  </form>
+</div>
+<h2>Listado</h2>
+<div class="tabla">
+<table>
+  <tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Estado</th><th>Instalaciones</th><th>Último ingreso</th></tr>
+  {% for fila in usuarios %}
+  <tr>
+    <td><a href="/admin/usuarios/{{ fila.id }}">{{ fila.username }}</a></td>
+    <td>{{ fila.nombre or "—" }}</td>
+    <td>{{ "Administrador" if fila.rol == "admin" else "Usuario" }}</td>
+    <td><span class="marca-estado {{ 'verde' if fila.activo else 'gris' }}">{{ "Activo" if fila.activo else "Inactivo" }}</span></td>
+    <td class="num">{{ fila.instalaciones | length }}</td>
+    <td>{{ fila.ultimo_ingreso | fecha }}</td>
+  </tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% set seccion = "usuarios" %}
+{% block titulo %}{{ fila.username }} · Papa Field{% endblock %}
+{% block cuerpo %}
+<p><a href="/admin/usuarios" class="tenue">← Usuarios</a></p>
+<h1>{{ fila.username }}</h1>
+<p class="sub">Alta {{ fila.creado | fecha }} · último ingreso {{ fila.ultimo_ingreso | fecha }}</p>
+<div class="tarjeta">
+  <form method="post" action="/admin/usuarios/{{ fila.id }}" class="linea">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Nombre <input name="nombre" value="{{ fila.nombre }}"></label>
+    <label>Rol
+      <select name="rol">
+        <option value="usuario" {{ 'selected' if fila.rol == 'usuario' }}>Usuario</option>
+        <option value="admin" {{ 'selected' if fila.rol == 'admin' }}>Administrador</option>
+      </select>
+    </label>
+    <label>Estado
+      <select name="activo">
+        <option value="si" {{ 'selected' if fila.activo }}>Activo</option>
+        <option value="no" {{ 'selected' if not fila.activo }}>Inactivo</option>
+      </select>
+    </label>
+    <label>Contraseña nueva <input name="password" type="password" minlength="8" autocomplete="new-password" placeholder="sin cambios"></label>
+    <button>Guardar</button>
+  </form>
+</div>
+<h2>Instalaciones</h2>
+<div class="tabla">
+<table>
+  <tr><th>Equipo</th><th>Sistema</th><th>Versión</th><th>Última conexión</th></tr>
+  {% for instalacion in fila.instalaciones %}
+  <tr>
+    <td>{{ instalacion.equipo or "—" }}{% if instalacion.revocada %} <span class="marca-estado gris">Revocada</span>{% endif %}</td>
+    <td>{{ PLATAFORMAS.get(instalacion.plataforma, instalacion.plataforma) }} <span class="tenue">{{ instalacion.sistema }}</span></td>
+    <td>{{ instalacion.version or "—" }}</td>
+    <td>{{ instalacion.ultima_vez | hace }}</td>
+  </tr>
+  {% else %}
+  <tr><td colspan="4" class="tenue">Sin instalaciones.</td></tr>
+  {% endfor %}
+</table>
+</div>
+<h2>Baja</h2>
+<form method="post" action="/admin/usuarios/{{ fila.id }}/borrar">
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <button class="peligro">Dar de baja</button>
+  <span class="tenue">Si tiene instalaciones queda desactivado, para conservar el historial; si no, se borra.</span>
+</form>
+{% endblock %}

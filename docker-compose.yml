@@ -1,0 +1,38 @@
+# En server1: docker compose --profile cloudflare up -d --build
+# Local:      docker compose up -d --build  →  http://localhost:8100
+services:
+  portal:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8100:8100"
+    volumes:
+      - ./data:/data
+      # Instaladores: en server1, /mnt/vuelos/portal/versiones (P:\portal\versiones por Samba).
+      - ${VERSIONES_DIR:-./data/versiones}:/versiones
+      - ${BACKUP_DIR:-./data/backups}:/backups
+    environment:
+      DATA_DIR: /data
+      DATABASE_URL: sqlite:////data/portal.db
+      RELEASES_DIR: /versiones
+      BACKUP_DIR: /backups
+      BACKUP_KEEP: ${BACKUP_KEEP:-14}
+      AUTH_SECRET: ${AUTH_SECRET:-dev-change-me}
+      BOOTSTRAP_ADMIN_USER: ${BOOTSTRAP_ADMIN_USER:-admin}
+      BOOTSTRAP_ADMIN_PASSWORD: ${BOOTSTRAP_ADMIN_PASSWORD:-}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8100/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+
+  cloudflared:
+    image: cloudflare/cloudflared:2024.12.2
+    profiles: ["cloudflare"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    environment:
+      TUNNEL_TOKEN: ${CLOUDFLARE_TUNNEL_TOKEN:?Falta CLOUDFLARE_TUNNEL_TOKEN en .env}
+    depends_on:
+      - portal

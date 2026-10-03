@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% set seccion = "descargas" %}
+{% block titulo %}Descargas · Papa Field{% endblock %}
+{% block cuerpo %}
+<h1>Descargar Papa Field</h1>
+<p class="sub">Análisis de lotes de papa con ortomosaicos de dron, en tu computadora y sin internet.
+  Una vez instalada, la app avisa sola cuando hay una versión nueva.</p>
+<div class="grilla">
+  {% for plataforma, nombre in PLATAFORMAS.items() %}
+  {% set fila = ultimas[plataforma] %}
+  <div class="tarjeta descarga">
+    <h2 style="margin-top: 0">{{ nombre }}</h2>
+    {% if fila %}
+      <div class="version">{{ fila.version }}</div>
+      <p class="tenue">{{ fila.publicada | fecha }} · {{ fila.tamano | bytes }}</p>
+      <a class="boton" href="/descargas/{{ fila.id }}">Descargar</a>
+      {% if fila.notas %}<p class="notas">{{ fila.notas }}</p>{% endif %}
+      <p class="tenue">SHA-256: <code style="word-break: break-all">{{ fila.sha256 }}</code></p>
+    {% else %}
+      <p class="tenue">Todavía no hay versión para {{ nombre }}.</p>
+    {% endif %}
+  </div>
+  {% endfor %}
+</div>
+<h2>Primera vez</h2>
+<div class="tarjeta">
+  <ol style="margin: 0; padding-left: 20px">
+    <li>Bajá la versión de tu sistema y abrila.</li>
+    <li>En Papa Field, <b>Configuración → Actualizaciones</b>, ingresá con este mismo usuario y contraseña. Se hace una sola vez.</li>
+    <li>Desde ahí, <b>Buscar actualización</b> baja e instala las versiones nuevas. La app funciona sin internet; solo se conecta para esto y para avisar errores.</li>
+  </ol>
+</div>
+{% endblock %}

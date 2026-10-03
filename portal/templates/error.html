@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% set seccion = "errores" %}
+{% block titulo %}Error · Papa Field{% endblock %}
+{% block cuerpo %}
+<p><a href="/admin/errores" class="tenue">← Errores</a></p>
+<h1 style="word-break: break-word">{{ grupo.titulo }}</h1>
+<p class="sub">{{ grupo.cantidad }} veces en {{ equipos }} equipo{{ "s" if equipos != 1 }} ·
+  desde {{ grupo.primera_vez | fecha }} · última {{ grupo.ultima_vez | fecha }} en {{ grupo.ultima_version or "—" }}</p>
+<div class="tarjeta">
+  <form method="post" action="/admin/errores/{{ grupo.huella }}/estado" class="linea">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    {% if grupo.estado == "abierto" %}
+      <input type="hidden" name="estado" value="corregido">
+      <label>Corregido en la versión <input name="corregido_en" placeholder="0.6.0" size="8"></label>
+      <button>Marcar como corregido</button>
+    {% else %}
+      <input type="hidden" name="estado" value="abierto">
+      <span>Corregido{% if grupo.corregido_en %} en {{ grupo.corregido_en }}{% endif %}.</span>
+      <button class="suave">Reabrir</button>
+    {% endif %}
+  </form>
+</div>
+<h2>Últimas veces</h2>
+{% for evento in eventos %}
+<div class="tarjeta" style="margin-bottom: 12px">
+  <div><b>{{ evento.ocurrido | fecha }}</b> · {{ evento.instalacion.equipo or evento.instalacion_id[:8] }}
+    ({{ evento.instalacion.usuario.username }}) · versión {{ evento.version or "—" }}</div>
+  {% if evento.contexto %}<p class="tenue">{{ evento.contexto }}</p>{% endif %}
+  {% if evento.mensaje %}<p>{{ evento.mensaje }}</p>{% endif %}
+  {% if evento.traza %}<pre>{{ evento.traza }}</pre>{% endif %}
+</div>
+{% endfor %}
+{% endblock %}

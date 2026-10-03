@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% set seccion = "versiones" %}
+{% block titulo %}Versiones · Papa Field{% endblock %}
+{% block cuerpo %}
+<h1>Versiones</h1>
+<p class="sub">Copiá el instalador a la carpeta de versiones del servidor (<code>{{ carpeta }}</code>; desde la red,
+  <code>P:\portal\versiones</code>) y publicalo acá. Así un archivo de varios GB no pasa por Cloudflare.
+  Las instalaciones reciben la versión más alta activa de su sistema.</p>
+<div class="tarjeta">
+  {% if sin_publicar %}
+  <form method="post" action="/admin/versiones" class="linea">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label>Archivo
+      <select name="archivo">
+        {% for item in sin_publicar %}<option value="{{ item.archivo }}">{{ item.archivo }} ({{ item.tamano | bytes }})</option>{% endfor %}
+      </select>
+    </label>
+    <label>Versión <input name="version" placeholder="0.6.0" required size="8"></label>
+    <label>Sistema
+      <select name="plataforma">{% for clave, nombre in PLATAFORMAS.items() %}<option value="{{ clave }}">{{ nombre }}</option>{% endfor %}</select>
+    </label>
+    <label style="flex: 1 1 100%">Novedades <textarea name="notas" placeholder="Qué cambia, para quien la instala"></textarea></label>
+    <button>Publicar</button>
+  </form>
+  {% else %}
+  <p class="tenue" style="margin: 0">No hay archivos nuevos en la carpeta de versiones.</p>
+  {% endif %}
+</div>
+<h2>Publicadas</h2>
+<div class="tabla">
+<table>
+  <tr><th>Versión</th><th>Sistema</th><th>Archivo</th><th>Publicada</th><th>Estado</th><th></th></tr>
+  {% for fila in versiones %}
+  <tr>
+    <td><b>{{ fila.version }}</b>{% if ultimas[fila.plataforma] and ultimas[fila.plataforma].id == fila.id %} <span class="marca-estado verde">Última</span>{% endif %}
+      {% if fila.notas %}<div class="tenue notas">{{ fila.notas }}</div>{% endif %}</td>
+    <td>{{ PLATAFORMAS.get(fila.plataforma, fila.plataforma) }}</td>
+    <td>{{ fila.archivo }}<div class="tenue">{{ fila.tamano | bytes }} · {{ fila.sha256[:12] }}…</div></td>
+    <td>{{ fila.publicada | fecha }}</td>
+    <td><span class="marca-estado {{ 'verde' if fila.activa else 'gris' }}">{{ "Se ofrece" if fila.activa else "Retirada" }}</span></td>
+    <td>
+      <form method="post" action="/admin/versiones/{{ fila.id }}/activa">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="{{ 'suave' if not fila.activa else 'peligro' }}">{{ "Volver a ofrecer" if not fila.activa else "Retirar" }}</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6" class="tenue">Todavía no hay versiones publicadas.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

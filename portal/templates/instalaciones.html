@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% set seccion = "instalaciones" %}
+{% block titulo %}Instalaciones · Papa Field{% endblock %}
+{% block cuerpo %}
+<h1>Instalaciones</h1>
+<p class="sub">Cada Papa Field que ingresó con un usuario. Se actualiza cuando la app busca actualización
+  (al abrir, si hay internet, o con el botón).
+  {% for plataforma, nombre in PLATAFORMAS.items() %}{% if ultimas[plataforma] %} Última para {{ nombre }}: <b>{{ ultimas[plataforma].version }}</b>.{% endif %}{% endfor %}</p>
+<div class="cifras">
+  <div class="cifra"><b>{{ resumen.total }}</b><span>instalaciones</span></div>
+  <div class="cifra"><b>{{ resumen.al_dia }}</b><span>al día</span></div>
+  <div class="cifra"><b>{{ resumen.desactualizadas }}</b><span>desactualizadas</span></div>
+  <div class="cifra"><b>{{ resumen.sin_conexion }}</b><span>sin conexión</span></div>
+</div>
+<div class="tabla">
+<table>
+  <tr><th>Equipo</th><th>Usuario</th><th>Sistema</th><th>Versión</th><th>Estado</th><th>Última conexión</th><th>Errores abiertos</th><th></th></tr>
+  {% for item in instalaciones %}{% set fila = item.fila %}
+  <tr>
+    <td>{{ fila.equipo or "—" }}<div class="tenue">desde {{ fila.primera_vez | fecha }}</div></td>
+    <td>{{ fila.usuario.nombre or fila.usuario.username }}<div class="tenue">{{ fila.usuario.username }}</div></td>
+    <td>{{ PLATAFORMAS.get(fila.plataforma, fila.plataforma) }}<div class="tenue">{{ fila.sistema }}</div></td>
+    <td>{{ fila.version or "—" }}<div class="tenue">web {{ fila.commit_web[:7] or "—" }}</div></td>
+    <td><span class="marca-estado {{ item.estado[1] }}">{{ item.estado[0] }}</span></td>
+    <td>{{ fila.ultima_vez | hace }}<div class="tenue">{{ fila.ultima_vez | fecha }}</div></td>
+    <td class="num">{% if item.errores %}<a href="/admin/errores">{{ item.errores }}</a>{% else %}0{% endif %}</td>
+    <td>
+      <form method="post" action="/admin/instalaciones/{{ fila.id }}/revocar">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <button class="{{ 'suave' if fila.revocada else 'peligro' }}">{{ "Habilitar" if fila.revocada else "Revocar" }}</button>
+      </form>
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="8" class="tenue">Todavía ninguna Papa Field ingresó al portal.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}
