@@ -141,6 +141,12 @@ def _verificar_csrf(request: Request, enviado: str) -> None:
         raise HTTPException(status_code=403, detail="El formulario venció. Recargá la página.")
 
 
+@app.get("/favicon.ico", include_in_schema=False)
+def favicon():
+    """El mismo ícono que la app (instalador/icono.py de Papa Field): lo piden los navegadores."""
+    return FileResponse(AQUI / "static" / "favicon.ico", media_type="image/x-icon")
+
+
 @app.get("/health")
 def health():
     return {"ok": True}
