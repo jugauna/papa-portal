@@ -24,5 +24,9 @@ class Settings(BaseSettings):
     # Una instalación que no aparece hace más de estos días se marca "sin conexión".
     dias_sin_conexion: int = 30
 
+    # Firma las licencias de la desktop (portal/licencias.py): Ed25519, 32 bytes en hex.
+    # Sin clave, el portal no manda licencias y las desktops se quedan con la que tienen.
+    licencia_clave_privada: str = ""
+
 
 settings = Settings()

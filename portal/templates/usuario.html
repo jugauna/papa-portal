@@ -5,6 +5,9 @@
 <p><a href="/admin/usuarios" class="tenue">← Usuarios</a></p>
 <h1>{{ fila.username }}</h1>
 <p class="sub">Alta {{ fila.creado | fecha }} · último ingreso {{ fila.ultimo_ingreso | fecha }}</p>
+<p class="tenue">Sin licencia, Papa Field queda en solo lectura a los 30 días de instalarse. Con licencia, sus
+  instalaciones la reciben al ingresar o al buscar actualización; sin fecha de vencimiento, no vence.
+  Si se la sacás, vuelven a la prueba la próxima vez que se conecten.</p>
 <div class="tarjeta">
   <form method="post" action="/admin/usuarios/{{ fila.id }}" class="linea">
     <input type="hidden" name="csrf" value="{{ csrf }}">
@@ -22,6 +25,13 @@
       </select>
     </label>
     <label>Contraseña nueva <input name="password" type="password" minlength="8" autocomplete="new-password" placeholder="sin cambios"></label>
+    <label>Licencia
+      <select name="licencia">
+        <option value="no" {{ 'selected' if not fila.licencia }}>Prueba (30 días por instalación)</option>
+        <option value="si" {{ 'selected' if fila.licencia }}>Con licencia</option>
+      </select>
+    </label>
+    <label>Vence <input name="licencia_hasta" type="date" value="{{ fila.licencia_hasta.isoformat() if fila.licencia_hasta else '' }}"></label>
     <button>Guardar</button>
   </form>
 </div>

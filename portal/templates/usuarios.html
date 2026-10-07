@@ -20,13 +20,15 @@
 <h2>Listado</h2>
 <div class="tabla">
 <table>
-  <tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Estado</th><th>Instalaciones</th><th>Último ingreso</th></tr>
+  <tr><th>Usuario</th><th>Nombre</th><th>Rol</th><th>Estado</th><th>Licencia</th><th>Instalaciones</th><th>Último ingreso</th></tr>
   {% for fila in usuarios %}
   <tr>
     <td><a href="/admin/usuarios/{{ fila.id }}">{{ fila.username }}</a></td>
     <td>{{ fila.nombre or "—" }}</td>
     <td>{{ "Administrador" if fila.rol == "admin" else "Usuario" }}</td>
     <td><span class="marca-estado {{ 'verde' if fila.activo else 'gris' }}">{{ "Activo" if fila.activo else "Inactivo" }}</span></td>
+    {% set lic = licencia(fila) %}
+    <td><span class="marca-estado {{ lic[1] }}">{{ lic[0] }}</span></td>
     <td class="num">{{ fila.instalaciones | length }}</td>
     <td>{{ fila.ultimo_ingreso | fecha }}</td>
   </tr>

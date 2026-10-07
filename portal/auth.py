@@ -93,7 +93,10 @@ def bootstrap_admin(db: Session) -> Usuario | None:
     password = (settings.bootstrap_admin_password or "").strip()
     if not password:
         return None
-    return crear_usuario(db, settings.bootstrap_admin_user or "admin", password, rol="admin", nombre="Administrador")
+    usuario = crear_usuario(db, settings.bootstrap_admin_user or "admin", password, rol="admin", nombre="Administrador")
+    usuario.licencia = True
+    db.commit()
+    return usuario
 
 
 # Intentos fallidos por usuario e IP: 5 en 15 minutos bloquean ese par por 15 minutos.

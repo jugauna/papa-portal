@@ -1,6 +1,6 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from portal.db import Base
@@ -21,6 +21,9 @@ class Usuario(Base):
     activo: Mapped[bool] = mapped_column(Boolean, default=True)
     creado: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=ahora)
     ultimo_ingreso: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    # Sin licencia, Papa Field tiene 30 días de prueba y después queda en solo lectura.
+    licencia: Mapped[bool] = mapped_column(Boolean, default=False)
+    licencia_hasta: Mapped[date | None] = mapped_column(Date, nullable=True)  # None: sin vencimiento
 
     instalaciones: Mapped[list["Instalacion"]] = relationship(back_populates="usuario")
 

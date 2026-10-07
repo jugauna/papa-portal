@@ -37,7 +37,7 @@ Abrir http://localhost:8100 e ingresar con `admin` y esa clave. Tests: `.venv\Sc
    cp .env.example .env
    ```
 
-   En `.env`: `AUTH_SECRET` largo y al azar (`openssl rand -hex 32`), `BOOTSTRAP_ADMIN_PASSWORD` para el primer administrador y `CLOUDFLARE_TUNNEL_TOKEN`.
+   En `.env`: `AUTH_SECRET` largo y al azar (`openssl rand -hex 32`), `BOOTSTRAP_ADMIN_PASSWORD` para el primer administrador, `CLOUDFLARE_TUNNEL_TOKEN` y `LICENCIA_CLAVE_PRIVADA` (la semilla Ed25519 en hex que firma las licencias; su clave pública está en `papa_field/licencia.py` de Papa Field). Sin esa clave el portal no manda licencias y las desktops conservan la que tienen; si se pierde, hay que generar otra y sacar una versión de Papa Field con la pública nueva.
 
 3. Cloudflare Zero Trust → Networks → Tunnels: crear un túnel **nuevo** `papa-portal` con el hostname `papafield.jugauna.com` → `http://portal:8100`. Es aparte del de papa-analytics: cada compose tiene su red y su `cloudflared`.
 

@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 from contextlib import asynccontextmanager
-from datetime import datetime, timedelta, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import quote
 
@@ -20,7 +20,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from portal import auth, backup, errores, versiones
+from portal import auth, backup, errores, licencias, versiones
 from portal.auth import COOKIE, ErrorUsuario
 from portal.config import settings
 from portal.db import get_db, init_db
@@ -85,6 +85,7 @@ plantillas.env.filters["fecha"] = _fecha
 plantillas.env.filters["hace"] = _hace
 plantillas.env.filters["bytes"] = _bytes
 plantillas.env.globals["PLATAFORMAS"] = versiones.PLATAFORMAS
+plantillas.env.globals["licencia"] = licencias.texto
 
 
 # --- sesión del navegador ------------------------------------------------------------------
@@ -308,6 +309,8 @@ def modificar_usuario(
     rol: str = Form("usuario"),
     activo: str = Form(""),
     password: str = Form(""),
+    licencia: str = Form("no"),
+    licencia_hasta: str = Form(""),
     csrf: str = Form(""),
     yo: Usuario = Depends(admin),
     db: Session = Depends(get_db),
@@ -317,6 +320,10 @@ def modificar_usuario(
     if not fila:
         raise HTTPException(status_code=404)
     destino = f"/admin/usuarios/{usuario_id}"
+    try:
+        hasta = date.fromisoformat(licencia_hasta) if licencia == "si" and licencia_hasta.strip() else None
+    except ValueError:
+        return _volver(destino, error="Fecha de la licencia inválida")
     activo_nuevo = activo == "si"
     if rol not in auth.ROLES:
         return _volver(destino, error="Rol inválido")
@@ -333,6 +340,8 @@ def modificar_usuario(
     fila.nombre = nombre.strip()[:120]
     fila.rol = rol
     fila.activo = activo_nuevo
+    fila.licencia = licencia == "si"
+    fila.licencia_hasta = hasta
     db.commit()
     if password or not activo_nuevo:
         # Contraseña nueva o baja: se cierran sus sesiones del navegador (no la de quien edita).
@@ -516,17 +525,24 @@ def api_vincular(datos: Vincular, request: Request, db: Session = Depends(get_db
     except ErrorUsuario as exc:
         raise HTTPException(status_code=401, detail=str(exc)) from exc
     token = auth.vincular(db, usuario, datos.instalacion_id, datos.model_dump(exclude={"usuario", "password", "instalacion_id"}))
-    return {"token": token, "usuario": usuario.username, "nombre": usuario.nombre}
+    fila = db.get(Instalacion, datos.instalacion_id)
+    return {"token": token, "usuario": usuario.username, "nombre": usuario.nombre, **licencias.para_desktop(fila)}
 
 
 @app.post("/api/v1/estado")
 def api_estado(datos: DatosEquipo, fila: Instalacion = Depends(instalacion), db: Session = Depends(get_db)):
-    """Cada vez que la desktop busca actualización: deja su versión y recibe la última publicada."""
+    """Cada vez que la desktop busca actualización: deja su versión y recibe la última publicada
+    y su licencia."""
     auth.actualizar_instalacion(fila, datos.model_dump())
     db.commit()
     ultima = versiones.ultima(db, fila.plataforma)
     hay_nueva = bool(ultima and versiones.mas_nueva(ultima.version, fila.version))
-    return {"version_actual": fila.version, "hay_nueva": hay_nueva, "ultima": _version_json(ultima)}
+    return {
+        "version_actual": fila.version,
+        "hay_nueva": hay_nueva,
+        "ultima": _version_json(ultima),
+        **licencias.para_desktop(fila),
+    }
 
 
 @app.get("/api/v1/versiones/{version_id}/archivo")
