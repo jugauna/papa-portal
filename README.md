@@ -5,7 +5,8 @@ Servicio liviano para **Papa Field** (la app de escritorio):
 - **Descargas:** cada persona con usuario baja el instalador de Windows o Mac.
 - **Actualizaciones:** la desktop pregunta "¿hay versión nueva?" y la baja desde acá.
 - **Instalaciones:** qué equipos tienen Papa Field, de quién, con qué versión y cuándo se conectaron por última vez.
-- **Errores:** las fallas inesperadas que mandan las desktops, agrupadas, para corregirlas. No llegan datos de proyectos.
+- **Errores:** las fallas inesperadas que mandan las desktops, agrupadas, para corregirlas. No llegan datos de proyectos. Para cerrar uno: abrirlo (clic en el título), escribir en **Corregido en la versión** la versión que lo arregló y **Marcar como corregido**; si vuelve a pasar en esa versión o una posterior, se reabre solo.
+- **Cosidos:** cómo terminó cada cosido de las desktops, no solo si falló: fotos ubicadas, duración, etapas y alertas (pocas fotos ubicadas, muchas devueltas al GPS, escala rara). Un mosaico roto no lanza ninguna excepción y no aparece en Errores; acá sí. Por defecto muestra los que tienen alertas o fallaron; los fallidos traen el final de `surco.log`.
 - **Usuarios:** alta, baja y modificación (administración).
 
 No procesa nada pesado: el análisis y el cosido corren en cada computadora. Corre en server1 con Docker, detrás de Cloudflare, en **https://papafield.jugauna.com**.

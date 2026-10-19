@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% set seccion = "cosidos" %}
+{% block titulo %}Cosidos · Papa Field{% endblock %}
+{% block cuerpo %}
+<h1>Cosidos</h1>
+<p class="sub">Cómo terminó cada cosido de las instalaciones, no solo si falló. Una alerta marca algo para mirar
+  (pocas fotos ubicadas, muchas devueltas al GPS, escala rara) aunque el mosaico haya salido. Sin proyectos ni rutas.</p>
+<form method="get" class="linea" style="margin-bottom: 14px">
+  <label>Mostrar
+    <select name="filtro" onchange="this.form.submit()">
+      <option value="atencion" {{ 'selected' if filtro == 'atencion' }}>Para mirar (alertas y fallos)</option>
+      <option value="fallos" {{ 'selected' if filtro == 'fallos' }}>Fallidos</option>
+      <option value="todos" {{ 'selected' if filtro == 'todos' }}>Todos</option>
+    </select>
+  </label>
+</form>
+<div class="tabla">
+<table>
+  <tr><th>Cuándo</th><th>Equipo</th><th>Versión</th><th>Sensor</th><th>Fotos ubicadas</th><th>Duración</th><th>Resultado</th></tr>
+  {% for c in cosidos %}
+  <tr>
+    <td><a href="/admin/cosidos/{{ c.id }}">{{ c.ocurrido | fecha }}</a></td>
+    <td>{{ c.instalacion.equipo or c.instalacion_id[:8] }} <span class="tenue">{{ c.instalacion.usuario.username }}</span></td>
+    <td>{{ c.version or "—" }}</td>
+    <td>{{ "Multiespectral" if c.sensor == "ms" else "RGB" if c.sensor == "rgb" else "—" }}</td>
+    <td class="num">{{ c.ubicadas }} / {{ c.fotos }}</td>
+    <td>{{ (c.segundos // 60) ~ " min" if c.segundos else "—" }}</td>
+    <td>
+      {% if c.resultado == "fallo" %}<span class="marca-estado rojo">Falló</span>
+      {% elif alertas_de(c) %}<span class="marca-estado amarillo">{{ alertas_de(c) | length }} alerta{{ "s" if alertas_de(c) | length != 1 }}</span>
+      {% else %}<span class="marca-estado verde">Bien</span>{% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="7" class="tenue">No hay cosidos {{ "para mirar" if filtro == "atencion" else "fallidos" if filtro == "fallos" else "" }}.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% endblock %}

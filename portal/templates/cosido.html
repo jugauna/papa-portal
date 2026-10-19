@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% set seccion = "cosidos" %}
+{% block titulo %}Cosido · Papa Field{% endblock %}
+{% block cuerpo %}
+<p><a href="/admin/cosidos" class="tenue">← Cosidos</a></p>
+<h1>{{ "Cosido fallido" if fila.resultado == "fallo" else "Cosido" }} del {{ fila.ocurrido | fecha }}</h1>
+<p class="sub">{{ fila.instalacion.equipo or fila.instalacion_id[:8] }} ({{ fila.instalacion.usuario.username }}) ·
+  versión {{ fila.version or "—" }} · {{ "multiespectral" if fila.sensor == "ms" else "RGB" if fila.sensor == "rgb" else "—" }}
+  · preset {{ fila.preset or "—" }}</p>
+<div class="tarjeta">
+  <div>{{ fila.ubicadas }} de {{ fila.fotos }} fotos ubicadas
+    {% if fila.puntos %}· {{ "{:,}".format(fila.puntos).replace(",", ".") }} puntos{% endif %}
+    {% if fila.resolucion_cm %}· {{ fila.resolucion_cm }} cm por píxel{% endif %}
+    {% if fila.segundos %}· {{ fila.segundos // 60 }} min {{ fila.segundos % 60 }} s{% endif %}</div>
+  {% if fila.mensaje %}<p>{{ fila.mensaje }}</p>{% endif %}
+  {% for alerta in alertas %}<p><span class="marca-estado amarillo">Alerta</span> {{ alerta }}</p>{% endfor %}
+</div>
+{% if etapas %}
+<h2>Etapas</h2>
+<div class="tabla">
+<table>
+  <tr><th>Etapa</th><th>Segundos</th></tr>
+  {% for texto, segundos in etapas %}<tr><td>{{ texto }}</td><td class="num">{{ segundos }}</td></tr>{% endfor %}
+</table>
+</div>
+{% endif %}
+{% if fila.cola %}
+<h2>Final del registro de Surco</h2>
+<pre>{{ fila.cola }}</pre>
+{% endif %}
+{% endblock %}

@@ -6,6 +6,7 @@ instalación para las desktops.
 
 from __future__ import annotations
 
+import json
 import re
 from contextlib import asynccontextmanager
 from datetime import date, datetime, timedelta, timezone
@@ -20,11 +21,11 @@ from pydantic import BaseModel, Field
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from portal import auth, backup, errores, licencias, versiones
+from portal import auth, backup, cosidos, errores, licencias, versiones
 from portal.auth import COOKIE, ErrorUsuario
 from portal.config import settings
 from portal.db import get_db, init_db
-from portal.models import GrupoError, Instalacion, Usuario, Version, ahora
+from portal.models import Cosido, GrupoError, Instalacion, Usuario, Version, ahora
 
 AQUI = Path(__file__).resolve().parent
 ART = timezone(timedelta(hours=-3))
@@ -86,6 +87,7 @@ plantillas.env.filters["hace"] = _hace
 plantillas.env.filters["bytes"] = _bytes
 plantillas.env.globals["PLATAFORMAS"] = versiones.PLATAFORMAS
 plantillas.env.globals["licencia"] = licencias.texto
+plantillas.env.globals["alertas_de"] = lambda fila: json.loads(fila.alertas or "[]")
 
 
 # --- sesión del navegador ------------------------------------------------------------------
@@ -469,6 +471,32 @@ def cambiar_estado_error(
     return _volver(destino, ok="Marcado como corregido." if estado == "corregido" else "Reabierto.")
 
 
+# --- administración: cosidos ---------------------------------------------------------------
+
+
+@app.get("/admin/cosidos")
+def ver_cosidos(request: Request, filtro: str = "atencion", usuario: Usuario = Depends(admin), db: Session = Depends(get_db)):
+    consulta = db.query(Cosido)
+    if filtro == "fallos":
+        consulta = consulta.filter(Cosido.resultado == "fallo")
+    elif filtro == "atencion":
+        consulta = consulta.filter((Cosido.resultado == "fallo") | (Cosido.alertas != "[]"))
+    else:
+        filtro = "todos"
+    filas = consulta.order_by(Cosido.ocurrido.desc()).limit(200).all()
+    return _pagina(request, "cosidos.html", usuario, cosidos=filas, filtro=filtro)
+
+
+@app.get("/admin/cosidos/{cosido_id}")
+def ver_cosido(request: Request, cosido_id: int, usuario: Usuario = Depends(admin), db: Session = Depends(get_db)):
+    fila = db.get(Cosido, cosido_id)
+    if not fila:
+        raise HTTPException(status_code=404)
+    return _pagina(
+        request, "cosido.html", usuario, fila=fila, etapas=json.loads(fila.etapas or "[]"), alertas=json.loads(fila.alertas or "[]")
+    )
+
+
 # --- API para las desktops -----------------------------------------------------------------
 
 
@@ -488,6 +516,10 @@ class Vincular(DatosEquipo):
 
 class ErroresIn(BaseModel):
     errores: list[dict] = Field(default_factory=list, max_length=errores.MAX_POR_ENVIO)
+
+
+class CosidosIn(BaseModel):
+    cosidos: list[dict] = Field(default_factory=list, max_length=cosidos.MAX_POR_ENVIO)
 
 
 def instalacion(authorization: str = Header(""), db: Session = Depends(get_db)) -> Instalacion:
@@ -554,6 +586,12 @@ def api_archivo(version_id: int, _fila: Instalacion = Depends(instalacion), db: 
 def api_errores(datos: ErroresIn, fila: Instalacion = Depends(instalacion), db: Session = Depends(get_db)):
     fila.ultima_vez = ahora()
     return {"guardados": errores.registrar(db, fila, datos.errores)}
+
+
+@app.post("/api/v1/cosidos")
+def api_cosidos(datos: CosidosIn, fila: Instalacion = Depends(instalacion), db: Session = Depends(get_db)):
+    fila.ultima_vez = ahora()
+    return {"guardados": cosidos.registrar(db, fila, datos.cosidos)}
 
 
 @app.exception_handler(HTTPException)

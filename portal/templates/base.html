@@ -18,6 +18,7 @@
     {% if usuario.rol == 'admin' %}
     <a href="/admin/instalaciones" class="{{ 'activo' if seccion == 'instalaciones' }}">Instalaciones</a>
     <a href="/admin/errores" class="{{ 'activo' if seccion == 'errores' }}">Errores</a>
+    <a href="/admin/cosidos" class="{{ 'activo' if seccion == 'cosidos' }}">Cosidos</a>
     <a href="/admin/versiones" class="{{ 'activo' if seccion == 'versiones' }}">Versiones</a>
     <a href="/admin/usuarios" class="{{ 'activo' if seccion == 'usuarios' }}">Usuarios</a>
     {% endif %}

@@ -1,6 +1,6 @@
 from datetime import date, datetime, timezone
 
-from sqlalchemy import Boolean, Date, DateTime, ForeignKey, Integer, String, Text
+from sqlalchemy import Boolean, Date, DateTime, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from portal.db import Base
@@ -107,4 +107,30 @@ class EventoError(Base):
     recibido: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=ahora)
 
     grupo: Mapped[GrupoError] = relationship(back_populates="eventos")
+    instalacion: Mapped[Instalacion] = relationship()
+
+
+class Cosido(Base):
+    """Cómo terminó un cosido de una desktop: resumen de etapas, alertas y, si falló, el final del registro."""
+
+    __tablename__ = "cosidos"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True)
+    instalacion_id: Mapped[str] = mapped_column(ForeignKey("instalaciones.id"), index=True)
+    version: Mapped[str] = mapped_column(String(40), default="")
+    ocurrido: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    recibido: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=ahora)
+    sensor: Mapped[str] = mapped_column(String(20), default="")  # rgb | ms
+    preset: Mapped[str] = mapped_column(String(20), default="")
+    resultado: Mapped[str] = mapped_column(String(10), default="ok")  # ok | fallo
+    fotos: Mapped[int] = mapped_column(Integer, default=0)
+    ubicadas: Mapped[int] = mapped_column(Integer, default=0)
+    puntos: Mapped[int] = mapped_column(Integer, default=0)
+    resolucion_cm: Mapped[float] = mapped_column(Float, default=0.0)
+    segundos: Mapped[int] = mapped_column(Integer, default=0)
+    etapas: Mapped[str] = mapped_column(Text, default="[]")  # JSON [[texto, segundos], ...]
+    alertas: Mapped[str] = mapped_column(Text, default="[]")  # JSON [texto, ...]
+    mensaje: Mapped[str] = mapped_column(Text, default="")
+    cola: Mapped[str] = mapped_column(Text, default="")
+
     instalacion: Mapped[Instalacion] = relationship()
