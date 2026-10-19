@@ -12,6 +12,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
+from portal import avisos
 from portal.auth import como_utc
 from portal.models import Cosido, Instalacion, ahora
 
@@ -59,8 +60,15 @@ def _alertas(valor) -> list[str]:
 
 def registrar(db: Session, instalacion: Instalacion, informes: list[dict]) -> int:
     guardados = 0
+    para_avisar: list[str] = []
+    equipo = instalacion.equipo or instalacion.id[:8]
     for informe in informes[:MAX_POR_ENVIO]:
         resultado = informe.get("resultado")
+        sensor = "multiespectral" if informe.get("sensor") == "ms" else "RGB"
+        if resultado != "ok":
+            para_avisar.append(f"Cosido {sensor} fallido ({equipo}, {_texto(informe.get('version'), 40) or '?'}): {_texto(informe.get('mensaje'), 150)}")
+        elif _alertas(informe.get("alertas")):
+            para_avisar.append(f"Cosido {sensor} con alertas ({equipo}): " + "; ".join(_alertas(informe.get("alertas"))))
         db.add(
             Cosido(
                 instalacion_id=instalacion.id,
@@ -82,6 +90,7 @@ def registrar(db: Session, instalacion: Instalacion, informes: list[dict]) -> in
         )
         guardados += 1
     db.commit()
+    avisos.notificar(para_avisar)
     sobran = db.query(Cosido).count() - MAX_GUARDADOS
     if sobran > 0:
         viejos = db.query(Cosido.id).order_by(Cosido.ocurrido).limit(sobran).all()

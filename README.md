@@ -50,6 +50,8 @@ Abrir http://localhost:8100 e ingresar con `admin` y esa clave. Tests: `.venv\Sc
 
    La primera vez crea el administrador. Después se puede sacar `BOOTSTRAP_ADMIN_PASSWORD` del `.env`.
 
+**Avisos (opcional):** para enterarte sin entrar al portal, en `.env` poné `AVISOS_TELEGRAM_TOKEN` y `AVISOS_TELEGRAM_CHAT` (un bot de Telegram: lo creás con @BotFather y le escribís una vez para obtener el chat) o `AVISOS_WEBHOOK_URL` (Slack, Discord, ntfy o cualquier servicio que reciba un POST con JSON). Avisa cuando llega un error nuevo o reabierto y cuando un cosido falla o trae alertas, en un solo mensaje por envío. Sin configurar no manda nada, y un aviso que falla no afecta a las desktops.
+
 Actualizar el portal: `git pull && docker compose --profile cloudflare up -d --build`. El esquema de la base se migra solo al arrancar (Alembic).
 
 ## Publicar una versión de Papa Field

@@ -8,6 +8,7 @@ from datetime import datetime
 
 from sqlalchemy.orm import Session
 
+from portal import avisos
 from portal.auth import como_utc
 from portal.models import EventoError, GrupoError, Instalacion, ahora
 from portal.versiones import mas_nueva
@@ -42,6 +43,8 @@ def _fecha(valor) -> datetime:
 
 def registrar(db: Session, instalacion: Instalacion, errores: list[dict]) -> int:
     guardados = 0
+    nuevos: list[str] = []
+    equipo = instalacion.equipo or instalacion.id[:8]
     for error in errores[:MAX_POR_ENVIO]:
         tipo = _texto(error.get("tipo"), "tipo") or "Error"
         mensaje = _texto(error.get("mensaje"), "mensaje")
@@ -61,9 +64,11 @@ def registrar(db: Session, instalacion: Instalacion, errores: list[dict]) -> int
                 ultima_vez=ocurrido,
             )
             db.add(grupo)
+            nuevos.append(f"Error nuevo en {version or '?'} ({equipo}): {grupo.titulo[:200]}")
         elif grupo.estado == "corregido" and (not grupo.corregido_en or not mas_nueva(grupo.corregido_en, version)):
             # Volvió a pasar en la versión que lo corregía o en una posterior: se reabre.
             grupo.estado = "abierto"
+            nuevos.append(f"Error reabierto en {version or '?'} ({equipo}): {grupo.titulo[:200]}")
         grupo.cantidad += 1
         if ocurrido >= como_utc(grupo.ultima_vez):
             grupo.ultima_vez = ocurrido
@@ -82,4 +87,5 @@ def registrar(db: Session, instalacion: Instalacion, errores: list[dict]) -> int
         db.flush()
         guardados += 1
     db.commit()
+    avisos.notificar(nuevos)
     return guardados

@@ -28,5 +28,10 @@ class Settings(BaseSettings):
     # Sin clave, el portal no manda licencias y las desktops se quedan con la que tienen.
     licencia_clave_privada: str = ""
 
+    # Avisos al administrador (portal/avisos.py). Opcionales: sin configurar no se manda nada.
+    avisos_telegram_token: str = ""
+    avisos_telegram_chat: str = ""
+    avisos_webhook_url: str = ""
+
 
 settings = Settings()
