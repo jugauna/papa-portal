@@ -4,15 +4,23 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block titulo %}Papa Field{% endblock %}</title>
-  <link rel="stylesheet" href="/static/estilo.css">
+  <link rel="stylesheet" href="/static/estilo.css?v={{ estilo_v }}">
   <link rel="icon" href="/static/favicon.ico" sizes="any">
   <link rel="icon" href="/static/icono.png" type="image/png">
   <link rel="apple-touch-icon" href="/static/apple-icon.png">
 </head>
 <body>
 {% if usuario %}
-<header>
+<header id="cabecera">
   <a class="marca" href="/"><span class="logo">P</span> Papa Field</a>
+  <button type="button" class="hamburguesa" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu"
+    onclick="var h=document.getElementById('cabecera');var o=h.classList.toggle('abierto');this.setAttribute('aria-expanded',o);this.setAttribute('aria-label',o?'Cerrar menú':'Abrir menú')">
+    <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+      <path class="barras" d="M3 6h16M3 11h16M3 16h16"/>
+      <path class="cruz" d="M5 5l12 12M17 5L5 17"/>
+    </svg>
+  </button>
+  <div class="menu" id="menu">
   <nav>
     <a href="/" class="{{ 'activo' if seccion == 'descargas' }}">Descargas</a>
     {% if usuario.rol == 'admin' %}
@@ -26,6 +34,7 @@
   <div class="quien">
     {{ usuario.nombre or usuario.username }}
     <form method="post" action="/salir"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="enlace">Salir</button></form>
+  </div>
   </div>
 </header>
 {% endif %}

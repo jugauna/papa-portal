@@ -30,6 +30,8 @@ header {
 }
 .marca { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; text-decoration: none; }
 .logo { width: 26px; height: 26px; border-radius: 6px; background: #2e7d32; display: grid; place-items: center; font-weight: 700; }
+.menu { display: flex; align-items: center; gap: 8px 24px; flex: 1; min-width: 0; }
+.hamburguesa { display: none; }
 nav { display: flex; flex-wrap: wrap; gap: 4px 18px; flex: 1; }
 nav a { color: var(--suave); text-decoration: none; }
 nav a.activo, nav a:hover { color: var(--texto); }
@@ -91,3 +93,30 @@ pre { background: #0f0f12; border: 1px solid var(--borde); border-radius: 8px; p
 .centro form { display: grid; gap: 12px; }
 .descarga .version { font-size: 28px; font-weight: 700; }
 .notas { white-space: pre-wrap; color: var(--suave); }
+
+/* Celular: la cabecera se pliega en un menú hamburguesa. */
+.cruz { display: none; }
+header.abierto .cruz { display: inline; }
+header.abierto .barras { display: none; }
+@media (max-width: 720px) {
+  header { justify-content: space-between; }
+  .hamburguesa {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 42px;
+    height: 42px;
+    padding: 0;
+    background: transparent;
+    color: var(--texto);
+    border: 1px solid var(--borde);
+    border-radius: 8px;
+  }
+  .menu { display: none; flex: 0 0 100%; flex-direction: column; align-items: stretch; gap: 8px; }
+  header.abierto .menu { display: flex; }
+  nav { flex: none; flex-direction: column; gap: 2px; }
+  nav a { padding: 12px 10px; border-radius: 8px; font-size: 15px; }
+  nav a.activo { background: var(--tarjeta); }
+  .quien { justify-content: space-between; padding: 10px; border-top: 1px solid var(--borde); }
+  .quien button.enlace { padding: 8px 14px; border: 1px solid var(--borde); border-radius: 6px; color: var(--texto); }
+}

@@ -88,6 +88,8 @@ plantillas.env.filters["bytes"] = _bytes
 plantillas.env.globals["PLATAFORMAS"] = versiones.PLATAFORMAS
 plantillas.env.globals["licencia"] = licencias.texto
 plantillas.env.globals["alertas_de"] = lambda fila: json.loads(fila.alertas or "[]")
+# Cloudflare guarda /static 4 horas: la versión en la URL hace que un cambio de estilo se vea al instante.
+plantillas.env.globals["estilo_v"] = int((AQUI / "static" / "estilo.css").stat().st_mtime)
 
 
 # --- sesión del navegador ------------------------------------------------------------------
